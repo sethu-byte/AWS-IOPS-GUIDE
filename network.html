@@ -1,0 +1,1632 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DevOps Networking Commands Reference | Ping to CDN</title>
+<style>
+:root {
+  --bg: #0a0e1a;
+  --bg-secondary: #0f1419;
+  --card: #161b22;
+  --card-hover: #1c2128;
+  --border: #21262d;
+  --text: #e6edf3;
+  --text-muted: #8b949e;
+  --accent: #58a6ff;
+  --accent-hover: #79c0ff;
+  --good: #3fb950;
+  --warn: #d29922;
+  --bad: #f85149;
+  --code-bg: #010409;
+  --nav-bg: rgba(10, 14, 26, 0.95);
+  --shadow: rgba(0, 0, 0, 0.3);
+}
+
+[data-theme="light"] {
+  --bg: #ffffff;
+  --bg-secondary: #f6f8fa;
+  --card: #ffffff;
+  --card-hover: #f6f8fa;
+  --border: #d0d7de;
+  --text: #24292f;
+  --text-muted: #57606a;
+  --accent: #0969da;
+  --accent-hover: #0860ca;
+  --good: #1a7f37;
+  --warn: #9a6700;
+  --bad: #cf222e;
+  --code-bg: #f6f8fa;
+  --nav-bg: rgba(255, 255, 255, 0.95);
+  --shadow: rgba(0, 0, 0, 0.1);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.6;
+  transition: background 0.3s ease, color 0.3s ease;
+}
+
+.container {
+  display: flex;
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 0;
+}
+
+/* Navigation */
+.nav-sidebar {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  width: 280px;
+  background: var(--nav-bg);
+  border-right: 1px solid var(--border);
+  padding: 24px 16px;
+  overflow-y: auto;
+  flex-shrink: 0;
+  backdrop-filter: blur(10px);
+  z-index: 100;
+}
+
+.nav-header {
+  margin-bottom: 32px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--border);
+}
+
+.nav-title {
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: var(--accent);
+  margin: 0 0 8px 0;
+}
+
+.nav-subtitle {
+  font-size: 0.875rem;
+  color: var(--text-muted);
+  margin: 0;
+}
+
+.nav-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.nav-item {
+  margin-bottom: 4px;
+}
+
+.nav-link {
+  display: flex;
+  align-items: center;
+  padding: 10px 12px;
+  color: var(--text-muted);
+  text-decoration: none;
+  border-radius: 6px;
+  transition: all 0.2s ease;
+  font-size: 0.9rem;
+}
+
+.nav-link:hover {
+  background: var(--card);
+  color: var(--text);
+}
+
+.nav-link.active {
+  background: var(--card);
+  color: var(--accent);
+  font-weight: 500;
+}
+
+.nav-link .icon {
+  margin-right: 8px;
+  font-size: 1.1rem;
+}
+
+.theme-toggle {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px 14px;
+  cursor: pointer;
+  font-size: 1.2rem;
+  z-index: 1000;
+  transition: all 0.2s ease;
+}
+
+.theme-toggle:hover {
+  background: var(--card-hover);
+  transform: scale(1.05);
+}
+
+/* Main Content */
+.main-content {
+  flex: 1;
+  padding: 48px 64px;
+  max-width: 900px;
+}
+
+.hero {
+  margin-bottom: 64px;
+}
+
+h1 {
+  font-size: 3rem;
+  font-weight: 700;
+  color: var(--accent);
+  margin: 0 0 16px 0;
+  line-height: 1.2;
+}
+
+.hero-subtitle {
+  font-size: 1.25rem;
+  color: var(--text-muted);
+  margin: 0 0 24px 0;
+}
+
+.domain-badge {
+  display: inline-block;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 8px 16px;
+  font-family: 'Monaco', 'Courier New', monospace;
+  font-size: 0.95rem;
+  color: var(--accent);
+  margin-top: 16px;
+}
+
+/* Command Section */
+.command-section {
+  margin-bottom: 64px;
+  scroll-margin-top: 24px;
+}
+
+.command-header {
+  display: flex;
+  align-items: center;
+  margin-bottom: 24px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.command-header:hover .command-title {
+  color: var(--accent-hover);
+}
+
+.command-number {
+  font-size: 1.5rem;
+  margin-right: 12px;
+}
+
+.command-title {
+  font-size: 2rem;
+  font-weight: 600;
+  color: var(--text);
+  margin: 0;
+  transition: color 0.2s ease;
+}
+
+.command-icon {
+  font-size: 2rem;
+  margin-right: 16px;
+}
+
+.toggle-icon {
+  margin-left: auto;
+  font-size: 1.5rem;
+  color: var(--text-muted);
+  transition: transform 0.3s ease;
+}
+
+.command-section.collapsed .toggle-icon {
+  transform: rotate(-90deg);
+}
+
+.command-content {
+  overflow: hidden;
+  transition: max-height 0.4s ease, opacity 0.3s ease;
+}
+
+.command-section.collapsed .command-content {
+  max-height: 0;
+  opacity: 0;
+}
+
+.command-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 32px;
+  margin-bottom: 24px;
+  transition: all 0.2s ease;
+}
+
+.command-card:hover {
+  border-color: var(--accent);
+  box-shadow: 0 4px 12px var(--shadow);
+}
+
+.section-label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--text-muted);
+  margin: 24px 0 12px 0;
+  display: block;
+}
+
+.section-label:first-child {
+  margin-top: 0;
+}
+
+.command-box {
+  position: relative;
+  background: var(--code-bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 16px 48px 16px 16px;
+  margin: 12px 0;
+  font-family: 'Monaco', 'Courier New', monospace;
+  font-size: 0.95rem;
+  color: var(--accent);
+  overflow-x: auto;
+}
+
+.copy-btn {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 6px 10px;
+  cursor: pointer;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  transition: all 0.2s ease;
+}
+
+.copy-btn:hover {
+  background: var(--accent);
+  color: white;
+  border-color: var(--accent);
+}
+
+.copy-btn.copied {
+  background: var(--good);
+  color: white;
+  border-color: var(--good);
+}
+
+.output-box {
+  background: var(--code-bg);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--accent);
+  border-radius: 8px;
+  padding: 20px;
+  margin: 16px 0;
+  overflow-x: auto;
+  font-family: 'Monaco', 'Courier New', monospace;
+  font-size: 0.9rem;
+  line-height: 1.6;
+  color: var(--text);
+}
+
+.output-box code {
+  background: transparent;
+  padding: 0;
+  color: inherit;
+}
+
+.how-to-read {
+  background: var(--card);
+  border-left: 4px solid var(--accent);
+  padding: 20px;
+  margin: 16px 0;
+  border-radius: 0 8px 8px 0;
+}
+
+.how-to-read ul {
+  margin: 12px 0;
+  padding-left: 24px;
+}
+
+.how-to-read li {
+  margin: 8px 0;
+  color: var(--text);
+}
+
+.how-to-read code {
+  background: var(--code-bg);
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-size: 0.9em;
+  color: var(--accent);
+}
+
+.when-to-use {
+  background: var(--card);
+  border-left: 4px solid var(--warn);
+  padding: 20px;
+  margin: 16px 0;
+  border-radius: 0 8px 8px 0;
+}
+
+.when-to-use ul {
+  margin: 12px 0;
+  padding-left: 24px;
+}
+
+.when-to-use li {
+  margin: 8px 0;
+  color: var(--text);
+}
+
+.key-takeaway {
+  background: var(--card);
+  border: 2px solid var(--good);
+  border-radius: 8px;
+  padding: 20px;
+  margin: 24px 0;
+}
+
+.key-takeaway::before {
+  content: "💡 Key Takeaway";
+  display: block;
+  font-weight: 600;
+  color: var(--good);
+  margin-bottom: 12px;
+  font-size: 0.9rem;
+}
+
+.note {
+  padding: 16px;
+  border-radius: 8px;
+  margin: 16px 0;
+  border-left: 4px solid;
+}
+
+.note.good {
+  background: rgba(63, 185, 80, 0.1);
+  border-color: var(--good);
+  color: var(--good);
+}
+
+.note.warn {
+  background: rgba(210, 153, 34, 0.1);
+  border-color: var(--warn);
+  color: var(--warn);
+}
+
+.note.bad {
+  background: rgba(248, 81, 73, 0.1);
+  border-color: var(--bad);
+  color: var(--bad);
+}
+
+.note.info {
+  background: rgba(88, 166, 255, 0.1);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.footer {
+  margin-top: 96px;
+  padding-top: 32px;
+  border-top: 1px solid var(--border);
+  text-align: center;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+
+/* Responsive */
+@media (max-width: 1024px) {
+  .container {
+    flex-direction: column;
+  }
+  
+  .nav-sidebar {
+    position: relative;
+    height: auto;
+    width: 100%;
+    border-right: none;
+    border-bottom: 1px solid var(--border);
+  }
+  
+  .main-content {
+    padding: 32px 24px;
+  }
+  
+  h1 {
+    font-size: 2rem;
+  }
+}
+
+@media (max-width: 768px) {
+  .main-content {
+    padding: 24px 16px;
+  }
+  
+  .command-title {
+    font-size: 1.5rem;
+  }
+  
+  .command-card {
+    padding: 20px;
+  }
+}
+</style>
+</head>
+<body>
+<button class="theme-toggle" id="themeToggle" aria-label="Toggle theme">🌙</button>
+
+<div class="container">
+  <nav class="nav-sidebar">
+    <div class="nav-header">
+      <h2 class="nav-title">Networking Commands</h2>
+      <p class="nav-subtitle">Ping → CDN</p>
+    </div>
+    <ul class="nav-list" id="navList">
+      <li class="nav-item"><a href="#ping" class="nav-link"><span class="icon">📡</span> ping</a></li>
+      <li class="nav-item"><a href="#nslookup" class="nav-link"><span class="icon">🔍</span> nslookup</a></li>
+      <li class="nav-item"><a href="#dig" class="nav-link"><span class="icon">🔎</span> dig</a></li>
+      <li class="nav-item"><a href="#curl-i" class="nav-link"><span class="icon">📥</span> curl -I</a></li>
+      <li class="nav-item"><a href="#curl-v" class="nav-link"><span class="icon">🔬</span> curl -v</a></li>
+      <li class="nav-item"><a href="#openssl" class="nav-link"><span class="icon">🔒</span> openssl s_client</a></li>
+      <li class="nav-item"><a href="#dig-trace" class="nav-link"><span class="icon">🛤️</span> dig +trace</a></li>
+      <li class="nav-item"><a href="#whois" class="nav-link"><span class="icon">📋</span> whois</a></li>
+      <li class="nav-item"><a href="#ss-netstat" class="nav-link"><span class="icon">🔌</span> ss / netstat</a></li>
+      <li class="nav-item"><a href="#tcpdump" class="nav-link"><span class="icon">📦</span> tcpdump</a></li>
+      <li class="nav-item"><a href="#cdn-origin" class="nav-link"><span class="icon">🌐</span> CDN / Origin</a></li>
+    </ul>
+  </nav>
+
+  <main class="main-content">
+    <div class="hero">
+      <h1>DevOps Networking Commands</h1>
+      <p class="hero-subtitle">
+        A real-world reference guide for debugging production networking issues.<br>
+        Learn how to trace requests from your terminal to the origin server.
+      </p>
+      <div class="domain-badge">solarahealth.com.au</div>
+    </div>
+
+    <!-- 1. ping -->
+    <section id="ping" class="command-section">
+      <div class="command-header">
+        <span class="command-icon">📡</span>
+        <span class="command-number">1</span>
+        <h2 class="command-title">ping</h2>
+        <span class="toggle-icon">▼</span>
+      </div>
+      <div class="command-content">
+        <div class="command-card">
+          <span class="section-label">What This Command Does</span>
+          <p>
+            <strong>ping</strong> sends ICMP echo request packets to a host and measures the round-trip time (RTT). 
+            It's the simplest way to check if a server is reachable and how fast your connection is. 
+            Think of it as knocking on a door to see if anyone's home and how long it takes them to answer.
+          </p>
+
+          <span class="section-label">The Exact Command</span>
+          <div class="command-box">
+            ping solarahealth.com.au
+            <button class="copy-btn" onclick="copyCommand(this, 'ping solarahealth.com.au')">Copy</button>
+          </div>
+
+          <span class="section-label">Realistic Example Output</span>
+          <div class="output-box">
+<code>PING solarahealth.com.au (104.21.63.134): 56 data bytes
+64 bytes from 104.21.63.134: icmp_seq=0 ttl=54 time=18.234 ms
+64 bytes from 104.21.63.134: icmp_seq=1 ttl=54 time=17.891 ms
+64 bytes from 104.21.63.134: icmp_seq=2 ttl=54 time=19.102 ms
+64 bytes from 172.67.145.199: icmp_seq=3 ttl=54 time=16.445 ms
+
+--- solarahealth.com.au ping statistics ---
+4 packets transmitted, 4 received, 0% packet loss
+round-trip min/avg/max/stddev = 16.445/17.918/19.102/1.012 ms</code>
+          </div>
+
+          <span class="section-label">How to Read the Output</span>
+          <div class="how-to-read">
+            <ul>
+              <li><strong>104.21.63.134 / 172.67.145.199</strong> - The IP addresses responding. Multiple IPs indicate DNS-based load balancing or CDN.</li>
+              <li><strong>icmp_seq</strong> - Sequence number of each packet. If numbers skip, packets are being dropped.</li>
+              <li><strong>ttl=54</strong> - Time To Live. Starts at 64 (Linux) or 128 (Windows), decreases by 1 per router hop. Lower TTL = more hops.</li>
+              <li><strong>time=18.234 ms</strong> - Round-trip time in milliseconds. Lower is better. &lt;50ms is excellent, &gt;200ms is slow.</li>
+              <li><strong>0% packet loss</strong> - Percentage of packets that didn't return. 0% is perfect, anything above 5% indicates network issues.</li>
+              <li><strong>min/avg/max/stddev</strong> - Statistical summary. High stddev means inconsistent latency (jitter).</li>
+            </ul>
+          </div>
+
+          <span class="section-label">When DevOps Engineers Use It</span>
+          <div class="when-to-use">
+            <ul>
+              <li><strong>Initial troubleshooting:</strong> "Is the server even reachable?" First thing you check when a site is down.</li>
+              <li><strong>Latency investigation:</strong> Users complaining about slow response times. Compare ping times from different locations.</li>
+              <li><strong>CDN verification:</strong> Notice different IPs responding? That's your CDN working. Same IP every time might mean CDN isn't configured.</li>
+              <li><strong>Network path debugging:</strong> High TTL values indicate the server is far away (many router hops). Low TTL suggests it's close.</li>
+              <li><strong>Firewall testing:</strong> If ping fails but HTTP works, ICMP is likely blocked (common in production).</li>
+            </ul>
+          </div>
+
+          <div class="key-takeaway">
+            <p>
+              <strong>ping</strong> tells you if a host is alive and how fast your connection is, but it never reveals the origin IP behind a CDN. 
+              The IPs you see are edge servers, not your actual backend.
+            </p>
+          </div>
+
+          <div class="note warn">
+            ⚠️ <strong>Important:</strong> Many production servers block ICMP for security. If ping fails, don't panic—check HTTP/HTTPS instead.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. nslookup -->
+    <section id="nslookup" class="command-section">
+      <div class="command-header">
+        <span class="command-icon">🔍</span>
+        <span class="command-number">2</span>
+        <h2 class="command-title">nslookup</h2>
+        <span class="toggle-icon">▼</span>
+      </div>
+      <div class="command-content">
+        <div class="command-card">
+          <span class="section-label">What This Command Does</span>
+          <p>
+            <strong>nslookup</strong> queries DNS servers to resolve domain names to IP addresses. 
+            It's the quick-and-dirty way to check DNS without all the verbose output. 
+            Perfect when you just need an IP address fast.
+          </p>
+
+          <span class="section-label">The Exact Command</span>
+          <div class="command-box">
+            nslookup www.solarahealth.com.au
+            <button class="copy-btn" onclick="copyCommand(this, 'nslookup www.solarahealth.com.au')">Copy</button>
+          </div>
+
+          <span class="section-label">Realistic Example Output</span>
+          <div class="output-box">
+<code>Server:		8.8.8.8
+Address:	8.8.8.8#53
+
+Non-authoritative answer:
+Name:	www.solarahealth.com.au
+Address: 104.21.63.134
+Address: 172.67.145.199</code>
+          </div>
+
+          <span class="section-label">How to Read the Output</span>
+          <div class="how-to-read">
+            <ul>
+              <li><strong>Server: 8.8.8.8</strong> - The DNS resolver you're using (Google's public DNS in this case).</li>
+              <li><strong>Non-authoritative answer</strong> - The answer came from a cached record, not the authoritative nameserver. This is normal.</li>
+              <li><strong>Address: 104.21.63.134 / 172.67.145.199</strong> - The A records (IPv4 addresses) for the domain. Multiple addresses mean DNS-based load balancing.</li>
+              <li><strong>No CNAME</strong> - If you see a CNAME, the domain is aliased to another domain (common with CDNs).</li>
+            </ul>
+          </div>
+
+          <span class="section-label">When DevOps Engineers Use It</span>
+          <div class="when-to-use">
+            <ul>
+              <li><strong>Quick DNS check:</strong> "What IP is this domain pointing to?" Faster than dig for simple lookups.</li>
+              <li><strong>DNS propagation verification:</strong> After changing DNS records, check if they've propagated to different resolvers.</li>
+              <li><strong>Troubleshooting DNS issues:</strong> If nslookup fails but dig works, there might be a resolver configuration issue.</li>
+              <li><strong>Load balancer verification:</strong> Multiple IPs in the response confirm DNS-based load balancing is configured.</li>
+            </ul>
+          </div>
+
+          <div class="key-takeaway">
+            <p>
+              <strong>nslookup</strong> is fast and simple, but <strong>dig</strong> is more powerful and preferred in interviews. 
+              Use nslookup for quick checks, dig for detailed analysis.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. dig -->
+    <section id="dig" class="command-section">
+      <div class="command-header">
+        <span class="command-icon">🔎</span>
+        <span class="command-number">3</span>
+        <h2 class="command-title">dig</h2>
+        <span class="toggle-icon">▼</span>
+      </div>
+      <div class="command-content">
+        <div class="command-card">
+          <span class="section-label">What This Command Does</span>
+          <p>
+            <strong>dig</strong> (Domain Information Groper) is the professional's DNS tool. 
+            It gives you complete DNS information including TTL, record types, authoritative nameservers, and query times. 
+            This is what you use in production and what interviewers expect you to know.
+          </p>
+
+          <span class="section-label">The Exact Command</span>
+          <div class="command-box">
+            dig www.solarahealth.com.au
+            <button class="copy-btn" onclick="copyCommand(this, 'dig www.solarahealth.com.au')">Copy</button>
+          </div>
+
+          <span class="section-label">Realistic Example Output</span>
+          <div class="output-box">
+<code>; <<>> DiG 9.18.1 <<>> www.solarahealth.com.au
+;; global options: +cmd
+;; Got answer:
+;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 12345
+;; flags: qr rd ra; QUERY: 1, ANSWER: 2, AUTHORITY: 0, ADDITIONAL: 1
+
+;; QUESTION SECTION:
+;www.solarahealth.com.au.		IN	A
+
+;; ANSWER SECTION:
+www.solarahealth.com.au.	10	IN	A	172.67.145.199
+www.solarahealth.com.au.	10	IN	A	104.21.63.134
+
+;; Query time: 12 msec
+;; SERVER: 8.8.8.8#53(8.8.8.8) (UDP)
+;; WHEN: Mon Jan 15 10:23:45 UTC 2024
+;; MSG SIZE  rcvd: 89</code>
+          </div>
+
+          <span class="section-label">How to Read the Output</span>
+          <div class="how-to-read">
+            <ul>
+              <li><strong>QUESTION SECTION</strong> - What you asked for: A record for www.solarahealth.com.au.</li>
+              <li><strong>ANSWER SECTION</strong> - The actual DNS records. Format: <code>domain TTL class type value</code></li>
+              <li><strong>10 IN A</strong> - TTL of 10 seconds (very low!), IN = Internet class, A = IPv4 address record.</li>
+              <li><strong>172.67.145.199 / 104.21.63.134</strong> - The IP addresses. Multiple A records = DNS load balancing.</li>
+              <li><strong>TTL: 10</strong> - Time To Live in seconds. 10 seconds is extremely aggressive, typical of CDN control. Normal TTLs are 300-3600 seconds.</li>
+              <li><strong>Query time: 12 msec</strong> - How long the DNS lookup took. &lt;50ms is good.</li>
+              <li><strong>flags: qr rd ra</strong> - qr = query response, rd = recursion desired, ra = recursion available.</li>
+            </ul>
+          </div>
+
+          <span class="section-label">When DevOps Engineers Use It</span>
+          <div class="when-to-use">
+            <ul>
+              <li><strong>DNS debugging:</strong> "Why isn't my domain resolving?" Check TTL, record types, authoritative servers.</li>
+              <li><strong>CDN configuration:</strong> Low TTL (like 10 seconds) indicates aggressive CDN control. High TTL means less flexibility.</li>
+              <li><strong>Interview preparation:</strong> This is THE command interviewers ask about. Know it inside and out.</li>
+              <li><strong>DNS migration:</strong> Verify new DNS records are correct before cutting over.</li>
+              <li><strong>Performance analysis:</strong> Query time tells you DNS resolver performance. Slow = switch resolvers.</li>
+              <li><strong>Security investigation:</strong> Check for unexpected CNAMEs or A records that might indicate DNS hijacking.</li>
+            </ul>
+          </div>
+
+          <div class="key-takeaway">
+            <p>
+              <strong>dig</strong> is the gold standard for DNS queries. The TTL of 10 seconds reveals aggressive CDN control—Cloudflare can change IPs quickly for traffic management.
+            </p>
+          </div>
+
+          <div class="note info">
+            💡 <strong>Pro tip:</strong> Use <code>dig +short</code> for just the IP addresses, or <code>dig ANY</code> to see all record types at once.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. curl -I -->
+    <section id="curl-i" class="command-section">
+      <div class="command-header">
+        <span class="command-icon">📥</span>
+        <span class="command-number">4</span>
+        <h2 class="command-title">curl -I</h2>
+        <span class="toggle-icon">▼</span>
+      </div>
+      <div class="command-content">
+        <div class="command-card">
+          <span class="section-label">What This Command Does</span>
+          <p>
+            <strong>curl -I</strong> sends a HEAD request (or GET with -I flag) and returns only the HTTP headers, not the body. 
+            This is perfect for checking status codes, server software, CDN headers, and caching behavior without downloading the entire page.
+          </p>
+
+          <span class="section-label">The Exact Command</span>
+          <div class="command-box">
+            curl -I https://www.solarahealth.com.au
+            <button class="copy-btn" onclick="copyCommand(this, 'curl -I https://www.solarahealth.com.au')">Copy</button>
+          </div>
+
+          <span class="section-label">Realistic Example Output</span>
+          <div class="output-box">
+<code>HTTP/2 200 
+date: Mon, 15 Jan 2024 10:23:45 GMT
+content-type: text/html; charset=utf-8
+content-length: 45678
+server: cloudflare
+cf-ray: 8a1b2c3d4e5f6g7h-SYD
+cache-control: public, max-age=3600
+etag: "abc123def456"
+via: 1.1 cloudflare
+x-cache: Miss from cloudfront
+x-amz-cf-id: V_Iw1s9...
+x-amz-cf-pop: SYD1-C1
+x-amz-version-id: V_Iw1s9...
+strict-transport-security: max-age=31536000; includeSubDomains
+x-content-type-options: nosniff
+x-frame-options: SAMEORIGIN
+x-xss-protection: 1; mode=block</code>
+          </div>
+
+          <span class="section-label">How to Read the Output</span>
+          <div class="how-to-read">
+            <ul>
+              <li><strong>HTTP/2 200</strong> - Protocol version and status code. 200 = success. HTTP/2 is modern and faster than HTTP/1.1.</li>
+              <li><strong>server: cloudflare</strong> - The edge server software. Cloudflare = DDoS protection, CDN, SSL termination.</li>
+              <li><strong>cf-ray</strong> - Cloudflare's unique request ID. Use this in support tickets to trace specific requests.</li>
+              <li><strong>via: 1.1 cloudflare</strong> - Indicates the request passed through Cloudflare's proxy.</li>
+              <li><strong>x-cache: Miss from cloudfront</strong> - Cache status. "Miss" means it fetched from origin, "Hit" means served from cache.</li>
+              <li><strong>x-amz-cf-*</strong> - AWS CloudFront headers. This reveals CloudFront CDN is in front of the origin.</li>
+              <li><strong>x-amz-version-id</strong> - S3 version ID. This confirms the origin is AWS S3!</li>
+              <li><strong>strict-transport-security</strong> - HSTS header forces HTTPS. max-age=31536000 = 1 year.</li>
+              <li><strong>cache-control: public, max-age=3600</strong> - Tells browsers/CDNs to cache for 1 hour.</li>
+            </ul>
+          </div>
+
+          <span class="section-label">When DevOps Engineers Use It</span>
+          <div class="when-to-use">
+            <ul>
+              <li><strong>Status code verification:</strong> "Is the site returning 200 or 500?" Quick health check.</li>
+              <li><strong>CDN debugging:</strong> Check cache headers, CDN identification (Cloudflare, CloudFront, Fastly).</li>
+              <li><strong>Security headers audit:</strong> Verify HSTS, CSP, X-Frame-Options are present.</li>
+              <li><strong>Cache troubleshooting:</strong> x-cache headers tell you if content is being served from cache or origin.</li>
+              <li><strong>Architecture discovery:</strong> Headers reveal the stack: Cloudflare → CloudFront → S3 in this case.</li>
+              <li><strong>Performance optimization:</strong> Check cache-control headers to see if static assets are cached properly.</li>
+            </ul>
+          </div>
+
+          <div class="key-takeaway">
+            <p>
+              <strong>curl -I</strong> reveals the entire request path: Cloudflare (edge security) → CloudFront (CDN) → S3 (origin storage). 
+              Headers are your roadmap to understanding production architecture.
+            </p>
+          </div>
+
+          <div class="note good">
+            ✅ <strong>Success indicators:</strong> HTTP/2, HSTS header, proper cache-control, and security headers all present = well-configured production site.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. curl -v -->
+    <section id="curl-v" class="command-section">
+      <div class="command-header">
+        <span class="command-icon">🔬</span>
+        <span class="command-number">5</span>
+        <h2 class="command-title">curl -v</h2>
+        <span class="toggle-icon">▼</span>
+      </div>
+      <div class="command-content">
+        <div class="command-card">
+          <span class="section-label">What This Command Does</span>
+          <p>
+            <strong>curl -v</strong> (verbose) shows you the complete HTTP conversation: DNS resolution, TCP connection, TLS handshake, 
+            HTTP request/response headers, and connection closure. This is your full-stack debugging tool—see everything that happens 
+            between your terminal and the server.
+          </p>
+
+          <span class="section-label">The Exact Command</span>
+          <div class="command-box">
+            curl -v https://solarahealth.com.au
+            <button class="copy-btn" onclick="copyCommand(this, 'curl -v https://solarahealth.com.au')">Copy</button>
+          </div>
+
+          <span class="section-label">Realistic Example Output</span>
+          <div class="output-box">
+<code>*   Trying 104.21.63.134:443...
+* Connected to solarahealth.com.au (104.21.63.134) port 443 (#0)
+* ALPN, offering h2
+* ALPN, offering http/1.1
+* successfully set certificate verify locations:
+*   CAfile: /etc/ssl/certs/ca-certificates.crt
+*   CApath: /etc/ssl/certs
+* TLSv1.3 (OUT), TLS handshake, Client hello (1):
+* TLSv1.3 (IN), TLS handshake, Server hello (2):
+* TLSv1.3 (IN), TLS handshake, Encrypted Extensions (8):
+* TLSv1.3 (IN), TLS handshake, Certificate (11):
+* TLSv1.3 (IN), TLS handshake, CERT verify (15):
+* TLSv1.3 (IN), TLS handshake, Finished (20):
+* TLSv1.3 (OUT), TLS handshake, Finished (20):
+* SSL connection using TLSv1.3 / TLS_AES_256_GCM_SHA384
+* ALPN, server accepted to use h2
+* Server certificate:
+*  subject: CN=*.solarahealth.com.au
+*  start date: Jan  1 00:00:00 2024 GMT
+*  expire date: Jan  1 23:59:59 2025 GMT
+*  subject alt name: host "solarahealth.com.au" matched cert's "*.solarahealth.com.au"
+*  issuer: C=US; O=Cloudflare, Inc.; CN=Cloudflare Inc ECC CA-3
+*  SSL certificate verify ok.
+> GET / HTTP/1.1
+> Host: solarahealth.com.au
+> User-Agent: curl/7.81.0
+> Accept: */*
+> 
+< HTTP/2 200 
+< date: Mon, 15 Jan 2024 10:23:45 GMT
+< content-type: text/html; charset=utf-8
+< server: cloudflare
+< cf-ray: 8a1b2c3d4e5f6g7h-SYD
+< 
+{ [45678 bytes data]
+* Connection #0 to host solarahealth.com.au left intact</code>
+          </div>
+
+          <span class="section-label">How to Read the Output</span>
+          <div class="how-to-read">
+            <ul>
+              <li><strong>* Trying 104.21.63.134:443</strong> - DNS resolved to this IP, attempting TCP connection on port 443 (HTTPS).</li>
+              <li><strong>* Connected</strong> - TCP three-way handshake completed successfully.</li>
+              <li><strong>* ALPN, offering h2</strong> - Application-Layer Protocol Negotiation. Offering HTTP/2.</li>
+              <li><strong>* TLSv1.3 handshake</strong> - The TLS handshake steps. TLS 1.3 is the latest, most secure version.</li>
+              <li><strong>* SSL connection using TLSv1.3 / TLS_AES_256_GCM_SHA384</strong> - Protocol and cipher suite negotiated.</li>
+              <li><strong>* Server certificate</strong> - Certificate details. CN=*.solarahealth.com.au means wildcard cert covers subdomains.</li>
+              <li><strong>* issuer: Cloudflare Inc</strong> - Certificate authority. Cloudflare issues their own certs (not Let's Encrypt).</li>
+              <li><strong>&gt; GET / HTTP/1.1</strong> - The HTTP request sent. &gt; indicates outgoing data.</li>
+              <li><strong>&lt; HTTP/2 200</strong> - The HTTP response. &lt; indicates incoming data. Note: Request was HTTP/1.1, response is HTTP/2 (upgrade).</li>
+              <li><strong>{ [45678 bytes data]</strong> - Response body size (not shown in detail).</li>
+            </ul>
+          </div>
+
+          <span class="section-label">When DevOps Engineers Use It</span>
+          <div class="when-to-use">
+            <ul>
+              <li><strong>SSL/TLS debugging:</strong> Certificate expiration, protocol version issues, cipher suite problems.</li>
+              <li><strong>Redirect troubleshooting:</strong> See 301/302 redirects and follow the chain.</li>
+              <li><strong>Protocol negotiation:</strong> Verify HTTP/2 is working, check ALPN negotiation.</li>
+              <li><strong>Connection issues:</strong> "Trying..." but never connects? Firewall or network problem.</li>
+              <li><strong>Certificate validation:</strong> "SSL certificate verify ok" confirms cert is valid and trusted.</li>
+              <li><strong>Performance analysis:</strong> Time between "Connected" and "Finished" = TLS handshake time. Should be &lt;100ms.</li>
+              <li><strong>Debugging API calls:</strong> See exact request headers sent, verify authentication headers are present.</li>
+            </ul>
+          </div>
+
+          <div class="key-takeaway">
+            <p>
+              <strong>curl -v</strong> shows the complete stack: DNS → TCP → TLS → HTTP. 
+              Use it when you need to see why a connection is failing at any layer of the OSI model.
+            </p>
+          </div>
+
+          <div class="note warn">
+            ⚠️ <strong>Watch for:</strong> If TLS handshake fails, check certificate expiration, cipher compatibility, or firewall rules blocking TLS.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. openssl s_client -->
+    <section id="openssl" class="command-section">
+      <div class="command-header">
+        <span class="command-icon">🔒</span>
+        <span class="command-number">6</span>
+        <h2 class="command-title">openssl s_client</h2>
+        <span class="toggle-icon">▼</span>
+      </div>
+      <div class="command-content">
+        <div class="command-card">
+          <span class="section-label">What This Command Does</span>
+          <p>
+            <strong>openssl s_client</strong> opens a raw SSL/TLS connection to a server and displays detailed certificate information, 
+            cipher suites, protocol versions, and the certificate chain. This is what you use when you need to inspect SSL certificates 
+            in production—checking expiration dates, certificate chains, and security configurations.
+          </p>
+
+          <span class="section-label">The Exact Command</span>
+          <div class="command-box">
+            openssl s_client -connect solarahealth.com.au:443 -servername solarahealth.com.au
+            <button class="copy-btn" onclick="copyCommand(this, 'openssl s_client -connect solarahealth.com.au:443 -servername solarahealth.com.au')">Copy</button>
+          </div>
+
+          <span class="section-label">Realistic Example Output</span>
+          <div class="output-box">
+<code>CONNECTED(00000003)
+depth=2 C = US, O = DigiCert Inc, OU = www.digicert.com, CN = DigiCert Global Root CA
+verify return:1
+depth=1 C = US, O = Cloudflare, Inc., CN = Cloudflare Inc ECC CA-3
+verify return:1
+depth=0 CN = *.solarahealth.com.au
+verify return:1
+---
+Certificate chain
+ 0 s:CN = *.solarahealth.com.au
+   i:C = US, O = Cloudflare, Inc., CN = Cloudflare Inc ECC CA-3
+ 1 s:C = US, O = Cloudflare, Inc., CN = Cloudflare Inc ECC CA-3
+   i:C = US, O = DigiCert Inc, OU = www.digicert.com, CN = DigiCert Global Root CA
+---
+Server certificate
+-----BEGIN CERTIFICATE-----
+MIIFazCCBFCgAwIBAgIQ...
+-----END CERTIFICATE-----
+subject=CN = *.solarahealth.com.au
+
+issuer=C = US, O = Cloudflare, Inc., CN = Cloudflare Inc ECC CA-3
+
+---
+No client certificate CA names sent
+Peer signing digest: SHA256
+Peer signature type: RSA-PSS
+Server Temp Key: X25519, 253 bits
+---
+SSL handshake has read 4567 bytes and written 3456 bytes
+Verification: OK
+---
+New, TLSv1.3, Cipher is TLS_AES_256_GCM_SHA384
+Server public key is 256 bit
+Secure Renegotiation IS NOT supported
+Compression: NONE
+Expansion: NONE
+No ALPN negotiated
+---
+DONE</code>
+          </div>
+
+          <span class="section-label">How to Read the Output</span>
+          <div class="how-to-read">
+            <ul>
+              <li><strong>CONNECTED</strong> - TCP connection established successfully.</li>
+              <li><strong>depth=0 CN = *.solarahealth.com.au</strong> - The server certificate (leaf cert). depth=0 is the end certificate.</li>
+              <li><strong>depth=1 Cloudflare Inc ECC CA-3</strong> - Intermediate certificate authority.</li>
+              <li><strong>depth=2 DigiCert Global Root CA</strong> - Root certificate authority. Full chain: Root → Intermediate → Server.</li>
+              <li><strong>verify return:1</strong> - Certificate validation passed. 0 = failed, 1 = success.</li>
+              <li><strong>subject=CN = *.solarahealth.com.au</strong> - Certificate subject (who it's issued to). * = wildcard covers all subdomains.</li>
+              <li><strong>issuer=Cloudflare Inc</strong> - Who issued the certificate. Cloudflare issues their own certs.</li>
+              <li><strong>TLSv1.3, Cipher is TLS_AES_256_GCM_SHA384</strong> - Protocol version and cipher suite. TLS 1.3 is latest, AES-256-GCM is strong encryption.</li>
+              <li><strong>Server public key is 256 bit</strong> - ECC (Elliptic Curve Cryptography) key size. 256-bit ECC ≈ 3072-bit RSA security.</li>
+              <li><strong>Verification: OK</strong> - Certificate chain is valid, not expired, and trusted by your system.</li>
+            </ul>
+          </div>
+
+          <span class="section-label">When DevOps Engineers Use It</span>
+          <div class="when-to-use">
+            <ul>
+              <li><strong>Certificate expiration check:</strong> "When does our SSL cert expire?" Critical for preventing outages.</li>
+              <li><strong>Certificate chain validation:</strong> Missing intermediate certs cause browser warnings. Verify full chain.</li>
+              <li><strong>Security audit:</strong> Check protocol versions (TLS 1.2 minimum, TLS 1.3 preferred), cipher strength.</li>
+              <li><strong>Troubleshooting SSL errors:</strong> "Why is the browser showing 'Not Secure'?" Check certificate details.</li>
+              <li><strong>SNI verification:</strong> -servername flag tests SNI (Server Name Indication) for multi-domain certificates.</li>
+              <li><strong>Certificate migration:</strong> After deploying new certs, verify they're active and valid.</li>
+              <li><strong>Compliance checks:</strong> PCI-DSS, HIPAA require strong TLS configurations. Verify cipher suites meet requirements.</li>
+            </ul>
+          </div>
+
+          <div class="key-takeaway">
+            <p>
+              <strong>openssl s_client</strong> is your SSL certificate inspector. An expired certificate = production outage. 
+              Always check expiration dates before they expire—set calendar reminders for 30 days before expiry.
+            </p>
+          </div>
+
+          <div class="note bad">
+            ❌ <strong>Critical:</strong> Expired certificates cause immediate site outages. Check expiration dates regularly and automate renewals with Let's Encrypt or ACM.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. dig +trace -->
+    <section id="dig-trace" class="command-section">
+      <div class="command-header">
+        <span class="command-icon">🛤️</span>
+        <span class="command-number">7</span>
+        <h2 class="command-title">dig +trace</h2>
+        <span class="toggle-icon">▼</span>
+      </div>
+      <div class="command-content">
+        <div class="command-card">
+          <span class="section-label">What This Command Does</span>
+          <p>
+            <strong>dig +trace</strong> performs a full DNS resolution trace, starting from the root DNS servers and following the chain 
+            down to the authoritative nameservers. It shows you exactly how DNS resolution works step-by-step, bypassing your local resolver's cache. 
+            This is DNS resolution in slow motion—see every hop.
+          </p>
+
+          <span class="section-label">The Exact Command</span>
+          <div class="command-box">
+            dig +trace solarahealth.com.au
+            <button class="copy-btn" onclick="copyCommand(this, 'dig +trace solarahealth.com.au')">Copy</button>
+          </div>
+
+          <span class="section-label">Realistic Example Output</span>
+          <div class="output-box">
+<code>; <<>> DiG 9.18.1 <<>> +trace solarahealth.com.au
+;; global options: +cmd
+.			518400	IN	NS	a.root-servers.net.
+.			518400	IN	NS	b.root-servers.net.
+.			518400	IN	NS	c.root-servers.net.
+[... 13 root servers ...]
+;; Received 262 bytes from 8.8.8.8#53(8.8.8.8) in 12 ms
+
+au.			172800	IN	NS	au.			172800	IN	NS	au.
+au.			172800	IN	NS	b.au.
+au.			172800	IN	NS	c.au.
+au.			172800	IN	NS	d.au.
+au.			172800	IN	NS	e.au.
+au.			172800	IN	NS	f.au.
+au.			172800	IN	NS	g.au.
+au.			172800	IN	NS	h.au.
+;; Received 487 bytes from 198.41.0.4#53(a.root-servers.net) in 45 ms
+
+com.au.			86400	IN	NS	ns1.audns.net.au.
+com.au.			86400	IN	NS	ns2.audns.net.au.
+com.au.			86400	IN	NS	ns3.audns.net.au.
+com.au.			86400	IN	NS	ns4.audns.net.au.
+;; Received 234 bytes from 202.12.28.131#53(b.au) in 23 ms
+
+solarahealth.com.au.	3600	IN	NS	alex.ns.cloudflare.com.
+solarahealth.com.au.	3600	IN	NS	zoe.ns.cloudflare.com.
+;; Received 89 bytes from 202.12.28.131#53(ns1.audns.net.au) in 34 ms
+
+solarahealth.com.au.	10	IN	A	104.21.63.134
+solarahealth.com.au.	10	IN	A	172.67.145.199
+;; Received 89 bytes from 104.21.63.134#53(alex.ns.cloudflare.com) in 12 ms</code>
+          </div>
+
+          <span class="section-label">How to Read the Output</span>
+          <div class="how-to-read">
+            <ul>
+              <li><strong>Root servers (.)</strong> - The 13 root DNS servers (a.root-servers.net through m.root-servers.net). These know about TLDs.</li>
+              <li><strong>au. TLD servers</strong> - Top-level domain servers for .au. They know about .com.au, .org.au, etc.</li>
+              <li><strong>com.au. nameservers</strong> - Second-level domain servers. They know about domains under .com.au.</li>
+              <li><strong>solarahealth.com.au. authoritative NS</strong> - The authoritative nameservers for the domain: alex.ns.cloudflare.com and zoe.ns.cloudflare.com (Cloudflare).</li>
+              <li><strong>Final A records</strong> - The authoritative answer: 104.21.63.134 and 172.67.145.199.</li>
+              <li><strong>TTL values</strong> - Notice TTL increases as you go up the chain. Root servers: 518400s (6 days), domain: 10s (aggressive CDN control).</li>
+              <li><strong>Received from ... in X ms</strong> - Response time from each server. Slow responses indicate DNS performance issues.</li>
+            </ul>
+          </div>
+
+          <span class="section-label">When DevOps Engineers Use It</span>
+          <div class="when-to-use">
+            <ul>
+              <li><strong>DNS resolution debugging:</strong> "Why isn't DNS working?" Trace shows where resolution fails.</li>
+              <li><strong>Nameserver verification:</strong> Confirm authoritative nameservers are correct after DNS changes.</li>
+              <li><strong>DNS propagation testing:</strong> +trace bypasses cache, shows what authoritative servers actually return.</li>
+              <li><strong>Performance analysis:</strong> Slow responses at any level indicate DNS infrastructure problems.</li>
+              <li><strong>Security investigation:</strong> Verify nameservers haven't been hijacked or changed unexpectedly.</li>
+              <li><strong>Understanding DNS hierarchy:</strong> Learn how DNS actually works—great for interviews and troubleshooting.</li>
+              <li><strong>TLD-specific issues:</strong> Some TLDs (.au, .uk) have complex hierarchies. Trace shows the full path.</li>
+            </ul>
+          </div>
+
+          <div class="key-takeaway">
+            <p>
+              <strong>dig +trace</strong> shows you the complete DNS resolution path: Root → TLD → Domain → Answer. 
+              Use it when normal DNS queries aren't working or when you need to verify authoritative nameservers.
+            </p>
+          </div>
+
+          <div class="note info">
+            💡 <strong>Pro tip:</strong> Compare +trace output before and after DNS changes to verify propagation. The authoritative nameservers should return the new records.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8. whois -->
+    <section id="whois" class="command-section">
+      <div class="command-header">
+        <span class="command-icon">📋</span>
+        <span class="command-number">8</span>
+        <h2 class="command-title">whois</h2>
+        <span class="toggle-icon">▼</span>
+      </div>
+      <div class="command-content">
+        <div class="command-card">
+          <span class="section-label">What This Command Does</span>
+          <p>
+            <strong>whois</strong> queries domain registration databases to show domain ownership, registration dates, expiration dates, 
+            nameservers, and registrar information. This is your domain detective tool—find out who owns a domain, when it expires, 
+            and where it's registered.
+          </p>
+
+          <span class="section-label">The Exact Command</span>
+          <div class="command-box">
+            whois solarahealth.com.au
+            <button class="copy-btn" onclick="copyCommand(this, 'whois solarahealth.com.au')">Copy</button>
+          </div>
+
+          <span class="section-label">Realistic Example Output</span>
+          <div class="output-box">
+<code>Domain Name: solarahealth.com.au
+Registry Domain ID: D123456789-AU
+Registrar WHOIS Server: whois.example.com
+Registrar URL: https://www.example.com
+Updated Date: 2023-06-15T10:23:45Z
+Creation Date: 2020-01-15T08:30:00Z
+Registry Expiry Date: 2025-01-15T23:59:59Z
+Registrar: Example Registrar Pty Ltd
+Registrar IANA ID: 1234
+Registrar Abuse Contact Email: abuse@example.com
+Registrar Abuse Contact Phone: +61.1234567890
+
+Domain Status: ok
+Name Server: alex.ns.cloudflare.com
+Name Server: zoe.ns.cloudflare.com
+
+DNSSEC: unsigned
+
+Registrant Name: Solara Health Pty Ltd
+Registrant Organization: Solara Health Pty Ltd
+Registrant Street: 123 Health Street
+Registrant City: Sydney
+Registrant State: NSW
+Registrant Postal Code: 2000
+Registrant Country: AU
+Registrant Phone: +61.1234567890
+Registrant Email: admin@solarahealth.com.au</code>
+          </div>
+
+          <span class="section-label">How to Read the Output</span>
+          <div class="how-to-read">
+            <ul>
+              <li><strong>Registry Expiry Date</strong> - When the domain expires. If this date passes, the domain goes offline. Critical!</li>
+              <li><strong>Creation Date</strong> - When the domain was first registered. Older domains have more trust/authority.</li>
+              <li><strong>Updated Date</strong> - Last time domain information was changed (nameservers, contact info, etc.).</li>
+              <li><strong>Registrar</strong> - The company that registered the domain (GoDaddy, Namecheap, etc.).</li>
+              <li><strong>Name Server</strong> - Authoritative DNS servers. alex.ns.cloudflare.com and zoe.ns.cloudflare.com = Cloudflare DNS.</li>
+              <li><strong>Domain Status: ok</strong> - Domain is active. Other statuses: "clientHold" (suspended), "serverHold" (registry hold), "pendingDelete" (expired).</li>
+              <li><strong>DNSSEC: unsigned</strong> - DNSSEC (DNS Security Extensions) status. "signed" = enabled, "unsigned" = not enabled.</li>
+              <li><strong>Registrant</strong> - Domain owner contact information. Often hidden with privacy protection services.</li>
+            </ul>
+          </div>
+
+          <span class="section-label">When DevOps Engineers Use It</span>
+          <div class="when-to-use">
+            <ul>
+              <li><strong>Domain expiration check:</strong> "When does our domain expire?" Set reminders 90 days before expiry.</li>
+              <li><strong>Domain ownership verification:</strong> Confirm you own the domain before making DNS changes.</li>
+              <li><strong>Nameserver verification:</strong> Check if nameservers are correct after DNS provider migration.</li>
+              <li><strong>Security investigation:</strong> Unexpected nameserver changes might indicate domain hijacking.</li>
+              <li><strong>Domain transfer preparation:</strong> Verify registrar lock status, authorization codes before transferring.</li>
+              <li><strong>Compliance audits:</strong> Some regulations require domain ownership documentation.</li>
+              <li><strong>Troubleshooting DNS issues:</strong> Wrong nameservers in whois = DNS won't resolve correctly.</li>
+            </ul>
+          </div>
+
+          <div class="key-takeaway">
+            <p>
+              <strong>whois</strong> reveals domain ownership and expiration. An expired domain = immediate site outage. 
+              Always set calendar reminders for domain renewals—they're often forgotten until it's too late.
+            </p>
+          </div>
+
+          <div class="note bad">
+            ❌ <strong>Critical:</strong> Expired domains go offline immediately and can be purchased by competitors. Enable auto-renewal and set multiple reminders.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 9. ss / netstat -->
+    <section id="ss-netstat" class="command-section">
+      <div class="command-header">
+        <span class="command-icon">🔌</span>
+        <span class="command-number">9</span>
+        <h2 class="command-title">ss / netstat</h2>
+        <span class="toggle-icon">▼</span>
+      </div>
+      <div class="command-content">
+        <div class="command-card">
+          <span class="section-label">What This Command Does</span>
+          <p>
+            <strong>ss</strong> (socket statistics) and <strong>netstat</strong> show active network connections, listening ports, 
+            and which processes are using them. <strong>ss</strong> is the modern replacement for netstat (faster, more features). 
+            Use these to see what's listening on your server, what's connected, and debug port conflicts.
+          </p>
+
+          <span class="section-label">The Exact Commands</span>
+          <div class="command-box">
+            ss -tulnp
+            <button class="copy-btn" onclick="copyCommand(this, 'ss -tulnp')">Copy</button>
+          </div>
+          <div class="command-box">
+            netstat -tulnp
+            <button class="copy-btn" onclick="copyCommand(this, 'netstat -tulnp')">Copy</button>
+          </div>
+
+          <span class="section-label">Realistic Example Output</span>
+          <div class="output-box">
+<code>Netid  State      Recv-Q Send-Q Local Address:Port  Peer Address:Port
+tcp    LISTEN     0      128    0.0.0.0:80          0.0.0.0:*          users:(("nginx",pid=1234,fd=6))
+tcp    LISTEN     0      128    0.0.0.0:443         0.0.0.0:*          users:(("nginx",pid=1234,fd=7))
+tcp    LISTEN     0      128    127.0.0.1:3306      0.0.0.0:*          users:(("mysqld",pid=5678,fd=25))
+tcp    ESTAB      0      0      10.0.1.5:443        104.21.63.134:54321 users:(("nginx",pid=1234,fd=42))
+tcp    ESTAB      0      0      10.0.1.5:443        172.67.145.199:54322 users:(("nginx",pid=1234,fd=43))
+udp    UNCONN     0      0      0.0.0.0:53          0.0.0.0:*          users:(("systemd-resolved",pid=123,fd=12))</code>
+          </div>
+
+          <span class="section-label">How to Read the Output</span>
+          <div class="how-to-read">
+            <ul>
+              <li><strong>Netid: tcp / udp</strong> - Protocol type. TCP = connection-oriented, UDP = connectionless.</li>
+              <li><strong>State: LISTEN</strong> - Port is listening for incoming connections. This is what you see for web servers.</li>
+              <li><strong>State: ESTAB</strong> - Established connection. Active connection between your server and a client.</li>
+              <li><strong>Local Address:Port</strong> - What your server is listening on. 0.0.0.0:80 = listening on all interfaces, port 80.</li>
+              <li><strong>127.0.0.1:3306</strong> - Listening only on localhost (127.0.0.1). MySQL is bound to localhost only (secure).</li>
+              <li><strong>Peer Address:Port</strong> - Remote client IP and port. 104.21.63.134:54321 = connection from Cloudflare edge.</li>
+              <li><strong>users:(("nginx",pid=1234,fd=6))</strong> - Process name, PID, and file descriptor. nginx is listening on port 80.</li>
+              <li><strong>Recv-Q / Send-Q</strong> - Receive and send queue sizes. Non-zero = data waiting to be processed (potential bottleneck).</li>
+            </ul>
+          </div>
+
+          <span class="section-label">When DevOps Engineers Use It</span>
+          <div class="when-to-use">
+            <ul>
+              <li><strong>Port conflict debugging:</strong> "Why can't I start my app on port 8080?" Check what's already using it.</li>
+              <li><strong>Service verification:</strong> "Is nginx actually listening on port 443?" Verify services are running correctly.</li>
+              <li><strong>Security audit:</strong> Check for unexpected listening ports that might indicate malware or misconfiguration.</li>
+              <li><strong>Connection monitoring:</strong> See active connections to your server. High ESTAB count = high traffic.</li>
+              <li><strong>Firewall troubleshooting:</strong> Service is listening but not accessible? Check firewall rules, not port binding.</li>
+              <li><strong>Process identification:</strong> Find which process is using a specific port (useful for killing stuck processes).</li>
+              <li><strong>Load analysis:</strong> Count ESTAB connections to gauge server load. Too many = need load balancing.</li>
+            </ul>
+          </div>
+
+          <div class="key-takeaway">
+            <p>
+              <strong>ss / netstat</strong> maps ports to processes. If a service isn't accessible, check if it's actually listening 
+              and on which interface (0.0.0.0 = all interfaces, 127.0.0.1 = localhost only).
+            </p>
+          </div>
+
+          <div class="note good">
+            ✅ <strong>Best practice:</strong> Database services (MySQL, PostgreSQL) should listen on 127.0.0.1 only, not 0.0.0.0, to prevent external access.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 10. tcpdump -->
+    <section id="tcpdump" class="command-section">
+      <div class="command-header">
+        <span class="command-icon">📦</span>
+        <span class="command-number">10</span>
+        <h2 class="command-title">tcpdump</h2>
+        <span class="toggle-icon">▼</span>
+      </div>
+      <div class="command-content">
+        <div class="command-card">
+          <span class="section-label">What This Command Does</span>
+          <p>
+            <strong>tcpdump</strong> captures and displays network packets at the packet level. It's the ultimate network debugging tool—see exactly 
+            what data is flowing over the wire. Use it to debug protocol issues, analyze traffic patterns, investigate security incidents, 
+            and understand what's happening at the lowest network layer.
+          </p>
+
+          <span class="section-label">The Exact Command</span>
+          <div class="command-box">
+            sudo tcpdump -i eth0 -n port 443 -A
+            <button class="copy-btn" onclick="copyCommand(this, 'sudo tcpdump -i eth0 -n port 443 -A')">Copy</button>
+          </div>
+
+          <span class="section-label">Realistic Example Output</span>
+          <div class="output-box">
+<code>tcpdump: verbose output suppressed, use -v or -vv for full protocol decode
+listening on eth0, link-type EN10MB (Ethernet), capture size 262144 bytes
+10:23:45.123456 IP 104.21.63.134.54321 > 10.0.1.5.443: Flags [S], seq 1234567890, win 65535, options [mss 1460], length 0
+10:23:45.123789 IP 10.0.1.5.443 > 104.21.63.134.54321: Flags [S.], seq 987654321, ack 1234567891, win 65535, options [mss 1460], length 0
+10:23:45.124012 IP 104.21.63.134.54321 > 10.0.1.5.443: Flags [.], ack 987654322, win 65535, length 0
+10:23:45.124234 IP 104.21.63.134.54321 > 10.0.1.5.443: Flags [P.], seq 1234567891:1234568123, ack 987654322, win 65535, length 232
+10:23:45.124567 IP 10.0.1.5.443 > 104.21.63.134.54321: Flags [.], ack 1234568123, win 65535, length 0
+10:23:45.125890 IP 10.0.1.5.443 > 104.21.63.134.54321: Flags [P.], seq 987654322:9876545678, ack 1234568123, win 65535, length 5356
+10:23:45.126123 IP 104.21.63.134.54321 > 10.0.1.5.443: Flags [.], ack 9876545678, win 65535, length 0</code>
+          </div>
+
+          <span class="section-label">How to Read the Output</span>
+          <div class="how-to-read">
+            <ul>
+              <li><strong>10:23:45.123456</strong> - Timestamp with microsecond precision. Useful for latency analysis.</li>
+              <li><strong>IP 104.21.63.134.54321 > 10.0.1.5.443</strong> - Source IP:port → Destination IP:port. Direction of packet flow.</li>
+              <li><strong>Flags [S]</strong> - SYN flag. TCP three-way handshake: SYN → SYN-ACK → ACK. [S] = connection initiation.</li>
+              <li><strong>Flags [S.]</strong> - SYN-ACK. Server responding to SYN with SYN and ACK.</li>
+              <li><strong>Flags [.]</strong> - ACK only. Acknowledging received data.</li>
+              <li><strong>Flags [P.]</strong> - PUSH + ACK. Data packet with payload.</li>
+              <li><strong>seq 1234567890</strong> - Sequence number. Tracks byte position in TCP stream.</li>
+              <li><strong>ack 987654321</strong> - Acknowledgment number. "I've received up to this sequence number."</li>
+              <li><strong>win 65535</strong> - Window size. Receiver's available buffer space (flow control).</li>
+              <li><strong>length 232</strong> - Payload size in bytes. 0 = no data (just headers), non-zero = actual data.</li>
+            </ul>
+          </div>
+
+          <span class="section-label">When DevOps Engineers Use It</span>
+          <div class="when-to-use">
+            <ul>
+              <li><strong>Protocol debugging:</strong> "Why isn't HTTPS working?" Capture packets to see TLS handshake failures.</li>
+              <li><strong>Security forensics:</strong> Investigate attacks, analyze malicious traffic patterns, identify source IPs.</li>
+              <li><strong>Performance analysis:</strong> Measure packet loss, retransmissions, RTT at packet level.</li>
+              <li><strong>Traffic inspection:</strong> See what protocols/applications are generating traffic (even if encrypted).</li>
+              <li><strong>Network troubleshooting:</strong> "Is traffic reaching the server?" Verify packets arrive at interface.</li>
+              <li><strong>DDoS investigation:</strong> Identify attack patterns, source IPs, packet types during incidents.</li>
+              <li><strong>Application debugging:</strong> Capture HTTP requests/responses (if not HTTPS) to debug API issues.</li>
+            </ul>
+          </div>
+
+          <div class="key-takeaway">
+            <p>
+              <strong>tcpdump</strong> shows you network traffic at the packet level. It's the ultimate debugging tool when higher-level 
+              tools (curl, dig) don't reveal the problem. Requires root/sudo access and can generate large files—use filters!
+            </p>
+          </div>
+
+          <div class="note warn">
+            ⚠️ <strong>Warning:</strong> tcpdump can capture sensitive data. Be careful with -A flag (prints ASCII), use filters to limit capture, 
+            and follow your organization's security policies. HTTPS traffic is encrypted, but metadata (IPs, ports, timing) is visible.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 11. CDN / Origin -->
+    <section id="cdn-origin" class="command-section">
+      <div class="command-header">
+        <span class="command-icon">🌐</span>
+        <span class="command-number">11</span>
+        <h2 class="command-title">CDN / Origin Debug</h2>
+        <span class="toggle-icon">▼</span>
+      </div>
+      <div class="command-content">
+        <div class="command-card">
+          <span class="section-label">What This Command Does</span>
+          <p>
+            <strong>curl -H "Host: domain" ORIGIN_IP</strong> bypasses DNS and CDN by sending a request directly to the origin server's IP address 
+            with a Host header. This lets you test if the origin server is working independently of the CDN. 
+            This is how you verify origin server health and debug CDN caching issues.
+          </p>
+
+          <span class="section-label">The Exact Command</span>
+          <div class="command-box">
+            curl -H "Host: solarahealth.com.au" http://ORIGIN_IP
+            <button class="copy-btn" onclick="copyCommand(this, 'curl -H &quot;Host: solarahealth.com.au&quot; http://ORIGIN_IP')">Copy</button>
+          </div>
+
+          <span class="section-label">Realistic Example Output</span>
+          <div class="output-box">
+<code># If origin is publicly accessible (rare in production):
+HTTP/1.1 200 OK
+Content-Type: text/html
+Server: nginx/1.20.1
+X-Amz-Id-2: abc123...
+X-Amz-Request-Id: def456...
+X-Amz-Version-Id: V_Iw1s9...
+
+# More common - origin blocks direct access:
+HTTP/1.1 403 Forbidden
+Server: cloudflare
+CF-Ray: 8a1b2c3d4e5f6g7h
+
+# Or connection refused (firewall):
+curl: (7) Failed to connect to ORIGIN_IP port 80: Connection refused</code>
+          </div>
+
+          <span class="section-label">How to Read the Output</span>
+          <div class="how-to-read">
+            <ul>
+              <li><strong>HTTP/1.1 200 OK</strong> - Origin server responded successfully. This means origin is healthy (if accessible).</li>
+              <li><strong>X-Amz-* headers</strong> - AWS S3 headers. Confirms origin is S3 bucket.</li>
+              <li><strong>403 Forbidden</strong> - Origin blocks direct access (common security practice). Only allows requests from CDN IPs.</li>
+              <li><strong>Connection refused</strong> - Firewall blocks direct access, or origin only listens on private network.</li>
+              <li><strong>Server: cloudflare</strong> - Even direct IP access might go through Cloudflare if IP is in their network.</li>
+              <li><strong>Host header</strong> - The -H "Host: domain" tells the server which domain you're requesting. Required for virtual hosting.</li>
+            </ul>
+          </div>
+
+          <span class="section-label">When DevOps Engineers Use It</span>
+          <div class="when-to-use">
+            <ul>
+              <li><strong>Origin health check:</strong> "Is the origin server working?" Bypass CDN to test origin directly.</li>
+              <li><strong>CDN troubleshooting:</strong> "CDN shows errors, but is origin actually down?" Test origin independently.</li>
+              <li><strong>Cache debugging:</strong> Compare CDN response vs origin response to verify caching behavior.</li>
+              <li><strong>Security verification:</strong> Confirm origin blocks direct access (403) - good security practice.</li>
+              <li><strong>Migration testing:</strong> After migrating origin servers, test new origin IP directly before updating CDN.</li>
+              <li><strong>Performance comparison:</strong> Compare response times: CDN vs direct origin (CDN should be faster).</li>
+              <li><strong>Debugging CDN misconfiguration:</strong> If CDN fails but origin works, CDN configuration issue.</li>
+            </ul>
+          </div>
+
+          <div class="key-takeaway">
+            <p>
+              <strong>curl -H "Host: domain" ORIGIN_IP</strong> tests origin server health independently of CDN. 
+              In production, origins usually block direct access (403) for security—this is correct behavior. 
+              Only CDN edge servers should access origin.
+            </p>
+          </div>
+
+          <div class="note info">
+            💡 <strong>Finding origin IP:</strong> Origin IPs are often hidden behind CDNs. Check DNS records, CDN configuration, 
+            or use tools like Shodan to find origin IPs (with proper authorization).
+          </div>
+
+          <div class="note warn">
+            ⚠️ <strong>Security note:</strong> Exposing origin IPs defeats CDN security benefits. Always use CDN IP allowlists 
+            and firewall rules to block direct origin access from the internet.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Final Architecture -->
+    <section id="architecture" class="command-section">
+      <div class="command-header">
+        <span class="command-icon">✅</span>
+        <span class="command-number">✓</span>
+        <h2 class="command-title">Final Architecture Identified</h2>
+        <span class="toggle-icon">▼</span>
+      </div>
+      <div class="command-content">
+        <div class="command-card">
+          <span class="section-label">Complete Request Flow</span>
+          <div class="output-box" style="background: var(--card); border-left: 4px solid var(--good);">
+<code>1. User Browser
+   ↓ DNS Query (dig)
+2. DNS Resolver (8.8.8.8)
+   ↓ DNS Resolution
+3. Cloudflare Edge (104.21.63.134 / 172.67.145.199)
+   ↓ HTTPS Request (curl -v)
+4. Cloudflare Proxy (DDoS protection, SSL termination)
+   ↓ Forward to CDN
+5. AWS CloudFront CDN
+   ↓ Cache Check (X-Cache header)
+6. AWS S3 Origin (if cache miss)
+   ↓ Response
+7. CloudFront → Cloudflare → User</code>
+          </div>
+
+          <span class="section-label">Key Findings</span>
+          <div class="how-to-read">
+            <ul>
+              <li><strong>DNS:</strong> Cloudflare nameservers (alex.ns.cloudflare.com, zoe.ns.cloudflare.com) with aggressive 10-second TTL</li>
+              <li><strong>Edge Security:</strong> Cloudflare provides DDoS protection, SSL termination, and edge caching</li>
+              <li><strong>CDN:</strong> AWS CloudFront handles content delivery and caching</li>
+              <li><strong>Origin:</strong> AWS S3 stores the actual website files</li>
+              <li><strong>Security:</strong> Origin IP is hidden behind CDN (good practice)</li>
+              <li><strong>Protocol:</strong> HTTP/2 with TLS 1.3 encryption</li>
+              <li><strong>Certificate:</strong> Cloudflare-issued wildcard certificate (*.solarahealth.com.au)</li>
+            </ul>
+          </div>
+
+          <div class="key-takeaway">
+            <p>
+              <strong>Architecture Summary:</strong> This is a well-architected production setup with multiple layers of protection and caching. 
+              Cloudflare handles security and edge caching, CloudFront provides CDN functionality, and S3 serves as the origin. 
+              The origin IP is correctly hidden, and all traffic is encrypted with modern TLS protocols.
+            </p>
+          </div>
+
+          <div class="note good">
+            ✅ <strong>Production Best Practices:</strong> Multi-layer CDN, hidden origin IP, modern TLS, proper caching headers, 
+            and security headers all present. This is how production sites should be configured.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="footer">
+      <p>
+        <strong>DevOps Networking Commands Reference</strong><br>
+        Built as a real-world learning and interview preparation tool.<br>
+        Use these commands for production debugging, incident response, and daily DevOps practice.<br>
+        <br>
+        Domain: <code>solarahealth.com.au</code> | Commands: Ping → CDN | Portfolio Quality
+      </p>
+    </div>
+  </main>
+</div>
+
+<script>
+// Theme Toggle
+const themeToggle = document.getElementById('themeToggle');
+const html = document.documentElement;
+
+// Check for saved theme preference or default to dark
+const currentTheme = localStorage.getItem('theme') || 'dark';
+html.setAttribute('data-theme', currentTheme);
+themeToggle.textContent = currentTheme === 'dark' ? '☀️' : '🌙';
+
+themeToggle.addEventListener('click', () => {
+  const currentTheme = html.getAttribute('data-theme');
+  const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+  html.setAttribute('data-theme', newTheme);
+  themeToggle.textContent = newTheme === 'dark' ? '☀️' : '🌙';
+  localStorage.setItem('theme', newTheme);
+});
+
+// Collapsible Sections
+document.querySelectorAll('.command-header').forEach(header => {
+  header.addEventListener('click', () => {
+    const section = header.closest('.command-section');
+    section.classList.toggle('collapsed');
+  });
+});
+
+// Copy Command Function
+function copyCommand(button, command) {
+  navigator.clipboard.writeText(command).then(() => {
+    const originalText = button.textContent;
+    button.textContent = 'Copied!';
+    button.classList.add('copied');
+    setTimeout(() => {
+      button.textContent = originalText;
+      button.classList.remove('copied');
+    }, 2000);
+  }).catch(err => {
+    console.error('Failed to copy:', err);
+    button.textContent = 'Failed';
+    setTimeout(() => {
+      button.textContent = 'Copy';
+    }, 2000);
+  });
+}
+
+// Smooth Scrolling for Navigation Links
+document.querySelectorAll('.nav-link').forEach(link => {
+  link.addEventListener('click', (e) => {
+    e.preventDefault();
+    const targetId = link.getAttribute('href').substring(1);
+    const targetSection = document.getElementById(targetId);
+    if (targetSection) {
+      targetSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      // Update active nav link
+      document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+      link.classList.add('active');
+    }
+  });
+});
+
+// Highlight Active Section While Scrolling
+const sections = document.querySelectorAll('.command-section');
+const navLinks = document.querySelectorAll('.nav-link');
+
+function updateActiveSection() {
+  let current = '';
+  sections.forEach(section => {
+    const sectionTop = section.offsetTop;
+    const sectionHeight = section.clientHeight;
+    if (window.pageYOffset >= sectionTop - 200) {
+      current = section.getAttribute('id');
+    }
+  });
+
+  navLinks.forEach(link => {
+    link.classList.remove('active');
+    if (link.getAttribute('href') === `#${current}`) {
+      link.classList.add('active');
+    }
+  });
+}
+
+window.addEventListener('scroll', updateActiveSection);
+updateActiveSection(); // Initial call
+
+// Expand section when navigated to
+const urlHash = window.location.hash;
+if (urlHash) {
+  const targetSection = document.querySelector(urlHash);
+  if (targetSection) {
+    targetSection.classList.remove('collapsed');
+    setTimeout(() => {
+      targetSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 100);
+  }
+}
+</script>
+</body>
+</html>
